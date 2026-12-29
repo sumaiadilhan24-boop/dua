@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dua App — দোয়া, নামাজ ও রমজান</title>
+  <meta name="description" content="Bangla-first duas with Arabic, Bangla pronunciation and meaning, prayer times, namaz tracker, Ramadan, Hijri calendar, Qibla and weather.">
+  <meta name="theme-color" content="#0b6b4f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dua App">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="offlineBanner" class="offline-banner" hidden>📴 Offline — saved duas and your data are available. Prayer/weather may show last saved data.</div>
+  <div id="updateBanner" class="update-banner" hidden><span>A new version is available.</span><button id="updateBtn" type="button">Update now</button></div>
+  <header class="app-header">
+    <a class="brand" href="#/" aria-label="Dua App home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><strong>Dua App</strong><small id="brandSub">দোয়া • নামাজ • রমজান</small></span></a>
+    <nav class="header-actions" aria-label="Quick actions">
+      <a class="icon-btn" href="#/search" aria-label="Search duas">⌕</a>
+      <a class="icon-btn" href="#/settings" aria-label="Settings">⚙</a>
+    </nav>
+  </header>
+  <main id="main" class="main" tabindex="-1"><div class="loading-card"><div class="spinner" aria-hidden="true"></div><p>Loading duas…</p></div></main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="#/" data-nav="home"><span aria-hidden="true">⌂</span><small data-i18n="home">Home</small></a>
+    <a href="#/prayer" data-nav="prayer"><span aria-hidden="true">◷</span><small data-i18n="prayer">Prayer</small></a>
+    <a href="#/namaz" data-nav="namaz"><span aria-hidden="true">✓</span><small data-i18n="namaz">Namaz</small></a>
+    <a href="#/routine" data-nav="routine"><span aria-hidden="true">☰</span><small data-i18n="routine">Routine</small></a>
+    <a href="#/more" data-nav="more"><span aria-hidden="true">⋯</span><small data-i18n="more">More</small></a>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="modalRoot"></div>
+  <noscript><div class="noscript">This app needs JavaScript enabled.</div></noscript>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
