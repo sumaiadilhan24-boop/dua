@@ -83,6 +83,7 @@ let BUILTIN = [];
 let state = defaultState();
 let apiKeys = { gemini: '', openai: '' };
 let routeTimers = [];
+let lastRenderedHash = null;
 let deferredInstallPrompt = null;
 let namazSelectedDate = dateKey();
 let namazCalendarMonth = dateKey().slice(0, 7);
@@ -236,7 +237,7 @@ function applyDisplaySettings() {
   document.documentElement.style.setProperty('--font-scale', state.settings.fontScale);
   document.documentElement.lang = lang();
   $('#brandSub').textContent = t('দোয়া • নামাজ • রমজান', 'Dua • Prayer • Ramadan');
-  const labels = { home: t('হোম', 'Home'), prayer: t('নামাজের সময়', 'Prayer'), namaz: t('নামাজ', 'Namaz'), routine: t('রুটিন', 'Routine'), more: t('আরো', 'More') };
+  const labels = { home: t('হোম', 'Home'), prayer: t('সময়', 'Time'), namaz: t('নামাজ', 'Namaz'), routine: t('রুটিন', 'Routine'), more: t('আরো', 'More') };
   $$('.bottom-nav [data-i18n]').forEach((el) => { el.textContent = labels[el.dataset.i18n] || el.textContent; });
 }
 
@@ -550,7 +551,6 @@ function setMain(html) {
   routeTimers.forEach(clearInterval); routeTimers = [];
   stopTts();
   $('#main').innerHTML = html;
-  window.scrollTo({ top: 0 });
 }
 function everySecond(fn) { fn(); routeTimers.push(setInterval(fn, 1000)); }
 
@@ -1078,7 +1078,7 @@ function renderFastingTracker() {
   el.innerHTML = days.map((key) => {
     const rec = state.fasting[key] || {};
     return `<div class="prayer-row"><span><strong>${esc(key)}</strong> <span class="muted small">${esc(hijriText(parseDateKey(key)))}</span></span>
-      <span class="btn-row" style="flex-wrap:nowrap">
+      <span class="btn-row">
         <button class="btn small ${rec.status === 'fasted' ? 'active' : ''}" data-action="fasting-mark" data-date="${key}" data-status="fasted">✓ ${t('রোজা', 'Fasted')}</button>
         <button class="btn small ${rec.status === 'missed' ? 'missed-active' : ''}" data-action="fasting-mark" data-date="${key}" data-status="missed">✗ ${t('মিস', 'Missed')}</button>
         <button class="btn small ${rec.status === 'qaza' ? 'gold' : ''}" data-action="fasting-mark" data-date="${key}" data-status="qaza">↺ ${t('কাজা', 'Qaza')}</button>
@@ -1141,12 +1141,12 @@ function viewCalendar() {
   setMain(`<h1 class="page-title">🗓️ ${t('হিজরি ক্যালেন্ডার', 'Hijri calendar')}</h1>
     <p class="subtitle">${t('আজ', 'Today')}: ${esc(hijriText())}</p>
     <div class="card">
-      <div class="btn-row" style="align-items:center">
+      <div class="btn-row month-controls" style="align-items:center">
         <button class="btn small" data-action="hijri-month" data-dir="-1">← ${t('আগের মাস', 'Prev')}</button>
         <strong style="flex:1;text-align:center">${esc(first.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'bn-BD', { month: 'long', year: 'numeric' }))}</strong>
         <button class="btn small" data-action="hijri-month" data-dir="1">${t('পরের মাস', 'Next')} →</button>
       </div>
-      <div class="calendar" style="margin-top:12px">
+      <div class="calendar hijri-calendar" style="margin-top:12px">
         ${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => `<div class="cal-head">${d}</div>`).join('')}
         ${cells.join('')}
       </div>
@@ -1231,12 +1231,12 @@ async function viewNamaz() {
     <p class="subtitle">${t('তারিখ অনুযায়ী মার্ক করুন — আগের তারিখও মার্ক করা যায়। কিছুই অটো-মার্ক হয় না।', 'Date-based marking — previous dates can be marked too. Nothing is auto-marked.')}</p>
 
     <div class="card">
-      <div class="btn-row" style="align-items:center">
+      <div class="btn-row namaz-date-controls" style="align-items:center">
         <button class="btn small" data-action="namaz-shift-date" data-days="-1">← ${t('আগের দিন', 'Prev day')}</button>
         <strong style="flex:1;text-align:center">${esc(parseDateKey(key).toLocaleDateString(lang() === 'en' ? 'en-GB' : 'bn-BD', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}<br><span class="muted small">${esc(hijriText(parseDateKey(key)))}</span></strong>
         <button class="btn small" data-action="namaz-shift-date" data-days="1" ${isToday ? 'disabled' : ''}>${t('পরের দিন', 'Next day')} →</button>
       </div>
-      <div class="btn-row" style="margin-top:10px">
+      <div class="btn-row namaz-date-selectors" style="margin-top:10px">
         <button class="btn small ${isToday ? 'primary' : ''}" data-action="namaz-select-date" data-date="${today}">${t('আজ', 'Today')}</button>
         <button class="btn small" data-action="namaz-select-date" data-date="${addDays(today, -1)}">${t('গতকাল', 'Yesterday')}</button>
         <input type="date" id="namazDatePicker" value="${key}" max="${today}" aria-label="Choose date" style="flex:1;min-height:40px">
@@ -1262,7 +1262,7 @@ async function viewNamaz() {
               <button class="btn small" style="margin-top:8px" data-action="namaz-save-note" data-date="${key}" data-prayer="${p}">${t('নোট সেভ', 'Save note')}</button>
             </details>` : ''}
           </div>
-          <div class="btn-row" style="flex-wrap:nowrap">
+          <div class="btn-row">
             <button class="btn small ${st === 'prayed' ? 'active' : ''}" data-action="namaz-mark" data-date="${key}" data-prayer="${p}" data-status="prayed" data-future-check="${isToday ? p : ''}" ${isFuture ? 'disabled' : ''}>✓ ${t('পড়েছি', 'Prayed')}</button>
             <button class="btn small ${st === 'missed' ? 'missed-active' : ''}" data-action="namaz-mark" data-date="${key}" data-prayer="${p}" data-status="missed" data-future-check="${isToday ? p : ''}" ${isFuture ? 'disabled' : ''}>✗ ${t('মিস', 'Missed')}</button>
             ${st ? `<button class="btn small" data-action="namaz-mark" data-date="${key}" data-prayer="${p}" data-status="">${t('মুছুন', 'Clear')}</button>` : ''}
@@ -2266,6 +2266,10 @@ async function startCompass() {
 /* ---------- router / init ---------- */
 function render() {
   const hash = location.hash || '#/';
+  if (hash !== lastRenderedHash) {
+    lastRenderedHash = hash;
+    window.scrollTo({ top: 0 });
+  }
   const [path, queryString] = hash.replace(/^#/, '').split('?');
   const params = new URLSearchParams(queryString || '');
   const parts = path.split('/').filter(Boolean);
@@ -2327,20 +2331,7 @@ async function init() {
   });
   if ('serviceWorker' in navigator) {
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js');
-      const showUpdate = () => { $('#updateBanner').hidden = false; };
-      if (reg.waiting) showUpdate();
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
-        if (!worker) return;
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
-        });
-      });
-      $('#updateBtn').addEventListener('click', () => {
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        setTimeout(() => location.reload(), 400);
-      });
+      await navigator.serviceWorker.register('/sw.js');
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data && e.data.type === 'PUSH_SUBSCRIPTION_CHANGED' && state.settings.pushEnabled) {
           syncPushSubscription().catch(() => {});
