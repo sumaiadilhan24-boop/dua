@@ -2331,20 +2331,7 @@ async function init() {
   });
   if ('serviceWorker' in navigator) {
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js');
-      const showUpdate = () => { $('#updateBanner').hidden = false; };
-      if (reg.waiting) showUpdate();
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
-        if (!worker) return;
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
-        });
-      });
-      $('#updateBtn').addEventListener('click', () => {
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        setTimeout(() => location.reload(), 400);
-      });
+      await navigator.serviceWorker.register('/sw.js');
       navigator.serviceWorker.addEventListener('message', (e) => {
         if (e.data && e.data.type === 'PUSH_SUBSCRIPTION_CHANGED' && state.settings.pushEnabled) {
           syncPushSubscription().catch(() => {});
