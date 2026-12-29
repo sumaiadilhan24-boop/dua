@@ -237,7 +237,7 @@ function applyDisplaySettings() {
   document.documentElement.style.setProperty('--font-scale', state.settings.fontScale);
   document.documentElement.lang = lang();
   $('#brandSub').textContent = t('দোয়া • নামাজ • রমজান', 'Dua • Prayer • Ramadan');
-  const labels = { home: t('হোম', 'Home'), prayer: t('নামাজের সময়', 'Prayer'), namaz: t('নামাজ', 'Namaz'), routine: t('রুটিন', 'Routine'), more: t('আরো', 'More') };
+  const labels = { home: t('হোম', 'Home'), prayer: t('সময়', 'Time'), namaz: t('নামাজ', 'Namaz'), routine: t('রুটিন', 'Routine'), more: t('আরো', 'More') };
   $$('.bottom-nav [data-i18n]').forEach((el) => { el.textContent = labels[el.dataset.i18n] || el.textContent; });
 }
 
@@ -1146,7 +1146,7 @@ function viewCalendar() {
         <strong style="flex:1;text-align:center">${esc(first.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'bn-BD', { month: 'long', year: 'numeric' }))}</strong>
         <button class="btn small" data-action="hijri-month" data-dir="1">${t('পরের মাস', 'Next')} →</button>
       </div>
-      <div class="calendar" style="margin-top:12px">
+      <div class="calendar hijri-calendar" style="margin-top:12px">
         ${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => `<div class="cal-head">${d}</div>`).join('')}
         ${cells.join('')}
       </div>
